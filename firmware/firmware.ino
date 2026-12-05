@@ -1,11 +1,9 @@
 #include "monitor.h"
-#define LED 2
-
 void userSetup() {
-  pinMode(LED, OUTPUT);
+  Serial.begin(115200);
 }
 
 void userLoop() {
-  digitalWrite(LED, !digitalRead(LED)); 
-  delay(500);
+  Serial.println("Halo");
+  delay(1000);
 }
