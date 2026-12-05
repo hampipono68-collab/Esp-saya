@@ -1,0 +1,21 @@
+8
+Downloading index: package_index.tar.bz2 0 B / 112.97 KiB    0.00%Downloading index: package_index.tar.bz2 downloaded
+Downloading index: package_esp8266com_index.json 0 B / 177.28 KiB    0.00%Downloading index: package_esp8266com_index.json downloaded
+Platform esp8266:esp8266@3.1.2 already installed
+The flag --build-cache-path has been deprecated. Please use just --build-path alone or configure the build cache path in the Arduino CLI settings.
+/home/runner/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/tools/elf2bin.py:54: SyntaxWarning: "\s" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\s"? A raw string is also an option.
+  words = re.split('\s+', line)
+/home/runner/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/tools/elf2bin.py:73: SyntaxWarning: "\s" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\s"? A raw string is also an option.
+  words = re.split('\s+', line)
+. Variables and constants in RAM (global, static), used 31216 / 80192 bytes (38%)
+║   SEGMENT  BYTES    DESCRIPTION
+╠══ DATA     1504     initialized variables
+╠══ RODATA   3144     constants       
+╚══ BSS      26568    zeroed variables
+. Instruction RAM (IRAM_ATTR, ICACHE_RAM_ATTR), used 62217 / 65536 bytes (94%)
+║   SEGMENT  BYTES    DESCRIPTION
+╠══ ICACHE   32768    reserved space for flash instruction cache
+╚══ IRAM     29449    code in IRAM    
+. Code in flash (default, ICACHE_FLASH_ATTR), used 450964 / 1048576 bytes (43%)
+║   SEGMENT  BYTES    DESCRIPTION
+╚══ IROM     450964   code in flash   
