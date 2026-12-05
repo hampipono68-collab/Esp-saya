@@ -1,0 +1,70 @@
+name: build
+on: workflow_dispatch
+permissions:
+  contents: write
+concurrency: build
+defaults:
+  run:
+    shell: bash
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pulihkan cache
+        id: c
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+            ~/.cache/arduino-build
+          key: arduino-${{ hashFiles('board.txt', 'libraries.txt') }}
+          restore-keys: arduino-
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Pasang board
+        run: |
+          B=$(tr -d ' \r\n' < board.txt)
+          case "$B" in esp32*) P=esp32:esp32; URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json;; *) P=esp8266:esp8266; URL=https://arduino.esp8266.com/stable/package_esp8266com_index.json;; esac
+          arduino-cli core update-index --additional-urls $URL 2>&1 | tee -a /tmp/build.log
+          arduino-cli core install $P --additional-urls $URL 2>&1 | tee -a /tmp/build.log
+      - name: Pasang library
+        run: |
+          arduino-cli lib update-index
+          tr -d '\r' < libraries.txt | while read -r lib; do
+            if [ -n "$lib" ]; then arduino-cli lib install "$lib" < /dev/null 2>&1 | tee -a /tmp/build.log; fi
+          done
+      - name: Compile
+        run: |
+          rm -f firmware/user.ino
+          printf '#define FW_VERSION "%s"\n#define FW_REPO "%s"\n' "$GITHUB_RUN_NUMBER" "$GITHUB_REPOSITORY" > firmware/config.h
+          B=$(tr -d ' \r\n' < board.txt); case "$B" in esp32*) F=esp32:esp32:$B;; *) F=esp8266:esp8266:$B;; esac
+          arduino-cli compile --fqbn "$F" --build-cache-path "$HOME/.cache/arduino-build" --output-dir out firmware 2>&1 | tee -a /tmp/build.log
+          echo "$GITHUB_RUN_NUMBER" > out/version.txt
+      - name: Simpan cache
+        if: always() && steps.c.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+            ~/.cache/arduino-build
+          key: arduino-${{ hashFiles('board.txt', 'libraries.txt') }}
+      - name: Terbitkan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view firmware || gh release create firmware --title firmware --notes OTA
+          gh release upload firmware out/firmware.ino.bin --clobber
+          gh release upload firmware out/version.txt --clobber
+          if [ -f out/firmware.ino.merged.bin ]; then gh release upload firmware out/firmware.ino.merged.bin --clobber; fi
+      - name: Kirim log
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir /tmp/l && cd /tmp/l
+          { echo "$GITHUB_RUN_NUMBER"; tail -c 30000 /tmp/build.log; } > build.log
+          git init -q && git add build.log
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm log
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/log
