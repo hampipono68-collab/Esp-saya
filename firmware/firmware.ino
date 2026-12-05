@@ -6,6 +6,6 @@ void userSetup() {
 }
 
 void userLoop() {
-  digitalWrite(LED, !digitalRead(LED));
+  digitalWrite(LED, !digitalRead(LED)); 
   delayMicrosecondslay(500);
 }
